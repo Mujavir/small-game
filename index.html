@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Realistic Rally Drive</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00f2fe">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container view-inside" id="game-container">
+        <canvas id="gameCanvas" width="1000" height="700"></canvas>
+        
+        <div class="ui-layer">
+            
+            <!-- MAIN MENU -->
+            <div id="main-menu" class="screen active">
+                <h1 class="glow-text">REAL RALLY FURY</h1>
+                <div class="stats-box">
+                    <p>Level: <span id="menu-level-display">1</span></p>
+                    <p class="text-gold">Coins: $<span id="menu-coin-display">0</span></p>
+                </div>
+                <label style="display:block; margin: 15px 0; font-size: 1.2rem; cursor:pointer;">
+                    <input type="checkbox" id="chk-multiplayer" style="transform: scale(1.5); margin-right: 10px;"> 
+                    Enable 2-Player Local Mode
+                </label>
+                <div class="menu-buttons">
+                    <button id="btn-play" class="primary-btn">Play Next Race</button>
+                    <button id="btn-garage" class="secondary-btn">Garage & Upgrades</button>
+                    <button id="btn-reset" class="danger-btn">Reset Data</button>
+                </div>
+                <p class="mt-4 text-small">P1 (Single Player): Left/Right (A/D) to steer, Up/Down (W/S) for speed.</p>
+                <p class="text-small">P2 (Multiplayer): Arrow Keys.</p>
+                <p class="text-small">Press C in-game to change Camera View.</p>
+            </div>
+
+            <!-- GARAGE -->
+            <div id="garage-screen" class="screen">
+                <button id="btn-back-menu" class="secondary-btn" style="position: absolute; top: 20px; left: 20px; width: auto; z-index: 50;">&#8592; Back</button>
+                
+                <h2 class="glow-text mt-4">GARAGE</h2>
+                <div class="stats-box mb-2">
+                    <p class="text-gold">Your Coins: $<span id="garage-coin-display">0</span></p>
+                </div>
+                
+                <div class="garage-panels" style="display:flex; flex-direction:row; gap:20px; align-items:flex-start;">
+                    <div style="flex:2;">
+                        <h3 class="mb-2">Vehicles</h3>
+                        <div class="garage-list" id="garage-list-container" style="max-height: 400px;">
+                            <!-- Cards will be dynamically injected here -->
+                        </div>
+                    </div>
+                    
+                    <div style="flex:1; max-height: 400px; overflow-y: auto; padding-right: 10px;" class="scrollable">
+                        <h3 class="mb-2 text-yellow" id="upgrades-title">Workshop: Starter Car</h3>
+                        
+                        <!-- TABS -->
+                        <div style="display:flex; gap:10px; margin-bottom: 10px;">
+                            <button id="tab-perf" class="primary-btn" style="padding: 5px; font-size:1rem;" onclick="switchTab('perf')">Performance</button>
+                            <button id="tab-vis" class="secondary-btn" style="padding: 5px; font-size:1rem;" onclick="switchTab('vis')">Visuals</button>
+                        </div>
+
+                        <!-- PERFORMANCE UPGRADES -->
+                        <div class="garage-list" id="panel-perf" style="display:flex; flex-direction:column;">
+                            <div class="car-card" style="width: 100%;">
+                                <h3 class="text-gold">Engine Lvl <span id="engine-lvl">1</span></h3>
+                                <p>Increases Top Speed</p>
+                                <button id="btn-upg-engine" class="buy-btn">Upgrade $100</button>
+                            </div>
+                            <div class="car-card" style="width: 100%;">
+                                <h3 class="text-gold">Steering Lvl <span id="steering-lvl">1</span></h3>
+                                <p>Boosts Dodge Agility</p>
+                                <button id="btn-upg-steering" class="buy-btn">Upgrade $100</button>
+                            </div>
+                        </div>
+
+                        <!-- VISUAL UPGRADES -->
+                        <div class="garage-list" id="panel-vis" style="display:none; flex-direction:column;">
+                            <div class="car-card" style="width: 100%;">
+                                <h3 class="text-gold">Paint Job</h3>
+                                <div style="display:flex; justify-content:center; gap:8px; margin: 10px 0; flex-wrap: wrap;" id="paint-options"></div>
+                            </div>
+                            
+                            <div class="car-card" style="width: 100%;">
+                                <h3 class="text-gold">Neon Underglow</h3>
+                                <div style="display:flex; justify-content:center; gap:8px; margin: 10px 0; flex-wrap: wrap;" id="underglow-options"></div>
+                            </div>
+                            
+                            <div class="car-card" style="width: 100%;">
+                                <h3 class="text-gold">Aero Spoiler</h3>
+                                <button id="btn-upg-spoiler" class="buy-btn">Buy $500</button>
+                            </div>
+                            
+                            <div class="car-card" style="width: 100%;">
+                                <h3 class="text-gold">Xenon Headlights</h3>
+                                <button id="btn-upg-lights" class="buy-btn">Buy $300</button>
+                            </div>
+                            
+                            <div class="car-card" style="width: 100%;">
+                                <h3 class="text-gold">Carbon Mirrors</h3>
+                                <button id="btn-upg-mirrors" class="buy-btn">Buy $200</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAUSE SCREEN -->
+            <div id="pause-screen" class="screen">
+                <h1 class="glow-text text-yellow">PAUSED</h1>
+                <p>Press P or Esc to resume</p>
+                <button id="resume-btn" class="primary-btn menu-buttons mb-2">Resume</button>
+                <button id="btn-quit-pause" class="danger-btn menu-buttons">Quit to Menu</button>
+            </div>
+            
+            <!-- GAME OVER SCREEN -->
+            <div id="game-over-screen" class="screen">
+                <h1 class="alert-text" id="game-over-title">CRASHED!</h1>
+                <p id="game-over-reason">You didn't reach the required qualify time.</p>
+                <div class="stats-box text-center">
+                    <p class="text-gold">Coins found: $<span id="failed-run-coins">0</span></p>
+                </div>
+                <button id="restart-btn" class="primary-btn menu-buttons mb-2">Try Again</button>
+                <button id="btn-quit-fail" class="secondary-btn menu-buttons">Main Menu</button>
+            </div>
+
+            <!-- LEVEL CLEARED SCREEN -->
+            <div id="level-clear-screen" class="screen">
+                <h1 class="glow-text text-yellow">QUALIFIED!</h1>
+                <p>You survived the stage!</p>
+                <div class="stats-box text-center">
+                    <p class="text-gold">Coins Gathered: $<span id="run-coins">0</span></p>
+                    <p class="text-green mt-1">+ Level Bonus: $<span id="level-bonus">0</span></p>
+                </div>
+                <button id="btn-next-level" class="primary-btn menu-buttons mb-2">Next Stage</button>
+                <button id="btn-quit-clear" class="secondary-btn menu-buttons">Garage</button>
+            </div>
+
+            <!-- HUD -->
+            <div id="hud" class="hud">
+                <div class="hud-top">
+                    <div class="score-display">TIME: <span id="time-score">30</span>s</div>
+                    <button id="pause-btn" class="pause-btn">Pause</button>
+                    <div class="coin-display text-gold" id="hud-coin-container">
+                        P1: $<span id="hud-coin-p1">0</span> <span id="coin-p2-div" style="display:none;">| P2: $<span id="hud-coin-p2">0</span></span>
+                    </div>
+                </div>
+                <div class="hud-bottom">
+                    <div class="speed-display"><span id="speed-indicator">100</span> KM/H</div>
+                    <div class="level-display">
+                        <span id="hud-biome" class="text-small" style="display:block;font-size:12px;color:#00ff7f;">CITY STAGE</span>
+                        LVL <span id="hud-level">1</span>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    <script src="script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker Registered!', reg))
+                    .catch(err => console.error('Service Worker Failed Registration', err));
+            });
+        }
+    </script>
+</body>
+</html>
